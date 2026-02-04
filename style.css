@@ -1,0 +1,134 @@
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');
+
+body {
+    font-family: 'Gowun Dodum', sans-serif;
+    background-color: #fdf6f6; /* A soft pinkish background */
+    color: #333;
+    transition: background-color 0.5s;
+}
+
+.container {
+    max-width: 700px;
+}
+
+#question-area {
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+    transition: all 0.3s ease-in-out;
+}
+
+.question p {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+}
+
+.options .btn {
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    border-color: #ddd;
+    background-color: #fff;
+    color: #333;
+}
+
+.options .btn:hover, .options .btn:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    background-color: #f8e0e0; /* Light pink on hover */
+    border-color: #f8e0e0;
+}
+
+#result-button, .btn-primary {
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    background-color: #ff8fab;
+    border-color: #ff8fab;
+    color: #fff;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+#result-button:hover, .btn-primary:hover {
+    background-color: #f86d94;
+    border-color: #f86d94;
+}
+
+#result-area .card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+#result-area .card-body {
+    padding: 2rem;
+}
+
+#result-area img {
+    max-width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+#result-area .card-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    text-align: left;
+}
+
+.progress {
+    height: 10px;
+}
+
+
+
+.progress-bar {
+
+    background-color: #ff8fab; /* A nice pink for the progress bar */
+
+}
+
+
+
+#gender-selection .btn-primary {
+
+    background-color: #58a6ff;
+
+    border-color: #58a6ff;
+
+}
+
+#gender-selection .btn-primary:hover {
+
+    background-color: #388bfd;
+
+    border-color: #388bfd;
+
+}
+
+
+
+#gender-selection .btn-secondary {
+
+    background-color: #ff8ab4;
+
+    border-color: #ff8ab4;
+
+}
+
+
+
+#gender-selection .btn-secondary:hover {
+
+    background-color: #f76395;
+
+    border-color: #f76395;
+
+}

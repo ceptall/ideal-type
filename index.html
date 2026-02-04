@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나도 몰랐던 나의 이상형</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container my-5 text-center">
+        <h1 class="display-4">나도 몰랐던 나의 이상형</h1>
+        
+        <div id="gender-selection" class="my-5">
+            <p class="lead text-muted">당신의 성별을 선택해주세요.</p>
+            <button id="gender-male" class="btn btn-primary btn-lg mx-2">남자</button>
+            <button id="gender-female" class="btn btn-secondary btn-lg mx-2">여자</button>
+        </div>
+
+        <div id="question-area" class="my-4" style="display:none;">
+            <!-- 질문이 여기에 표시됩니다. -->
+        </div>
+        
+        <button id="result-button" class="btn btn-primary btn-lg" style="display:none;">결과 보기</button>
+        
+        <div id="result-area" class="mt-5">
+            <!-- 추천 결과가 여기에 표시됩니다. -->
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
