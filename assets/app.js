@@ -132,7 +132,7 @@
   /* ---------- quiz ---------- */
   function renderQuiz() {
     const q = QUESTIONS[state.idx];
-    const pct = Math.round(((state.idx) / QUESTIONS.length) * 100);
+    const pct = Math.round(((state.idx + 0.4) / QUESTIONS.length) * 100);
     $("#quiz-progress").style.width = pct + "%";
     $("#quiz-count").textContent = `${state.idx + 1} / ${QUESTIONS.length}`;
     $("#quiz-back").disabled = state.idx === 0;

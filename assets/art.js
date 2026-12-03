@@ -123,7 +123,7 @@
     const spark = (x, y, s, c, op) =>
       `<path d="M${x} ${y - s}q${s * 0.18} ${s * 0.82} ${s} ${s}q-${s * 0.82} ${s * 0.18}-${s} ${s}q-${s * 0.18}-${s * 0.82}-${s}-${s}q${s * 0.82}-${s * 0.18} ${s}-${s}z" fill="${c}" opacity="${op}"/>`;
 
-    const viewBox = o.crop ? "62 42 176 176" : "0 0 300 300";
+    const viewBox = o.crop ? "64 46 172 172" : "0 0 300 300";
 
     let extras = "";
     if (acc.includes("glasses"))
@@ -158,13 +158,14 @@
   ${spark(56, 76, 9, "#fff", ".85")}${spark(238, 196, 7, "#fff", ".7")}${spark(214, 44, 5, "#fff", ".6")}
   <g transform="${o.flip ? "translate(300,0) scale(-1,1)" : ""}">
     ${hairBack(o.style, o.hair, dark)}
-    <path d="M150 196c-20 0-34 6-42 14 12 6 26 9 42 9s30-3 42-9c-8-8-22-14-42-14z" fill="${skinShade(o.skin)}"/>
-    <path d="M52 300c4-42 44-72 98-72s94 30 98 72z" fill="url(#tp${id})"/>
-    <path d="M150 228c-14 0-25 6-25 14 0 9 11 18 25 18s25-9 25-18c0-8-11-14-25-14z" fill="${top2}" opacity=".9"/>
-    <rect x="136" y="168" width="28" height="34" rx="13" fill="${skinShade(o.skin)}"/>
+    <rect x="135" y="168" width="30" height="46" rx="14" fill="${skinShade(o.skin)}"/>
+    <path d="M56 300c8-48 46-80 94-80s86 32 94 80z" fill="url(#tp${id})"/>
+    <path d="M150 212c-13 0-23 4-27 10 8 8 17 12 27 12s19-4 27-12c-4-6-14-10-27-10z" fill="#000" opacity=".05"/>
+    <path d="M129 233 150 262 171 233" fill="none" stroke="${top2}" stroke-width="5" stroke-linecap="round" opacity=".9"/>
     <ellipse cx="150" cy="132" rx="47" ry="51" fill="${o.skin}"/>
     <ellipse cx="103" cy="136" rx="8" ry="10" fill="${skinShade(o.skin)}"/>
     <ellipse cx="197" cy="136" rx="8" ry="10" fill="${skinShade(o.skin)}"/>
+    <ellipse cx="150" cy="184" rx="15" ry="6" fill="${skinShade(o.skin)}" opacity=".85"/>
     <ellipse cx="122" cy="146" rx="8" ry="5" fill="${o.top}" opacity=".22"/>
     <ellipse cx="178" cy="146" rx="8" ry="5" fill="${o.top}" opacity=".22"/>
     ${eyes(o.eye, faceColor)}
