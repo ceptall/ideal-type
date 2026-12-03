@@ -158,9 +158,9 @@
   ${spark(56, 76, 9, "#fff", ".85")}${spark(238, 196, 7, "#fff", ".7")}${spark(214, 44, 5, "#fff", ".6")}
   <g transform="${o.flip ? "translate(300,0) scale(-1,1)" : ""}">
     ${hairBack(o.style, o.hair, dark)}
-    <rect x="135" y="164" width="30" height="72" rx="15" fill="${skinShade(o.skin)}"/>
-    <path d="M56 300c8-48 46-80 94-80s86 32 94 80z" fill="url(#tp${id})"/>
-    <path d="M124 226c8 12 16 17 26 17s18-5 26-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+    <rect x="136" y="164" width="28" height="52" rx="13" fill="${skinShade(o.skin)}"/>
+    <path d="M52 300c8-58 48-104 98-104s90 46 98 104z" fill="url(#tp${id})"/>
+    <path d="M122 206c9 13 17 18 28 18s19-5 28-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
     <ellipse cx="150" cy="132" rx="47" ry="51" fill="${o.skin}"/>
     <ellipse cx="103" cy="136" rx="8" ry="10" fill="${skinShade(o.skin)}"/>
     <ellipse cx="197" cy="136" rx="8" ry="10" fill="${skinShade(o.skin)}"/>
