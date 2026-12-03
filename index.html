@@ -1,44 +1,106 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>나도 몰랐던 나의 이상형</title>
-    <meta name="description" content="4가지 질문으로 알아보는 나의 이상형 테스트. 지금 바로 시작해보세요.">
-    <meta property="og:title" content="나도 몰랐던 나의 이상형">
-    <meta property="og:description" content="4가지 질문으로 알아보는 나의 이상형 테스트. 지금 바로 시작해보세요.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ceptall.github.io/ideal-type/">
-    <meta property="og:site_name" content="나도 몰랐던 나의 이상형">
-    <meta property="og:locale" content="ko_KR">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="나도 몰랐던 나의 이상형">
-    <meta name="twitter:description" content="4가지 질문으로 알아보는 나의 이상형 테스트. 지금 바로 시작해보세요.">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>이상형 도감 | 나도 몰랐던 내 이상형 테스트</title>
+  <meta name="description" content="10개의 질문으로 알아보는 나의 연애 취향. 12가지 이상형 캐릭터와 찰떡궁합 MBTI, 연애 케미 포인트, 추천 데이트 코스까지 한 번에." />
+  <meta name="theme-color" content="#fff8f5" />
+  <link rel="canonical" href="https://ceptall.github.io/ideal-type/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="이상형 도감 | 나도 몰랐던 내 이상형 테스트" />
+  <meta property="og:description" content="10개의 질문으로 알아보는 나의 연애 취향. 12가지 이상형 캐릭터와 찰떡궁합 MBTI까지." />
+  <meta property="og:image" content="https://ceptall.github.io/ideal-type/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://ceptall.github.io/ideal-type/" />
+  <meta property="og:site_name" content="이상형 도감" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="이상형 도감 | 나도 몰랐던 내 이상형 테스트" />
+  <meta name="twitter:description" content="10개의 질문으로 알아보는 나의 연애 취향. 12가지 이상형 캐릭터." />
+  <meta name="twitter:image" content="https://ceptall.github.io/ideal-type/images/og.png" />
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div class="container my-5 text-center">
-        <h1 class="display-4">나도 몰랐던 나의 이상형</h1>
-        
-        <div id="gender-selection" class="my-5">
-            <p class="lead text-muted">당신의 성별을 선택해주세요.</p>
-            <button id="gender-male" class="btn btn-primary btn-lg mx-2">남자</button>
-            <button id="gender-female" class="btn btn-secondary btn-lg mx-2">여자</button>
-        </div>
+  <main class="app">
+    <header class="brand">
+      <span class="brand-mark"><span class="dot">♥</span>이상형 도감</span>
+      <span class="brand-sub">IDEAL TYPE ARCHIVE</span>
+    </header>
 
-        <div id="question-area" class="my-4" style="display:none;">
-            <!-- 질문이 여기에 표시됩니다. -->
-        </div>
-        
-        <button id="result-button" class="btn btn-primary btn-lg" style="display:none;">결과 보기</button>
-        
-        <div id="result-area" class="mt-5">
-            <!-- 추천 결과가 여기에 표시됩니다. -->
-        </div>
+    <!-- ================= INTRO ================= -->
+    <section id="screen-intro" class="screen hidden">
+      <span class="pill">🩷 연애 취향 테스트</span>
+      <h1>내 이상형은<br /><em>어떤 사람</em>일까?</h1>
+      <p class="lead">10개의 질문에 답하면, 나도 몰랐던 내 연애 취향과 12가지 이상형 캐릭터 중 딱 맞는 한 명을 찾아드려요.</p>
+
+      <div class="hero">
+        <div class="hero-stage" id="hero-stage"></div>
+        <span class="hero-badge">12가지 이상형 캐릭터 · 10문항</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>10</b><span>질문</span></div>
+        <div class="stat"><b>1분</b><span>소요 시간</span></div>
+        <div class="stat"><b>12</b><span>이상형 유형</span></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" id="start-btn" type="button">테스트 시작하기 →</button>
+      </div>
+      <p class="note" id="resume-note" style="display:none">이전에 테스트한 기록이 있어요. 다시 해도 결과는 새로 나와요.</p>
+
+      <div class="strip-title">이런 이상형들이 있어요</div>
+      <div class="strip" id="strip"></div>
+      <p class="note">정답은 없어요. 지금 끌리는 쪽을 편하게 골라주세요.</p>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section id="screen-quiz" class="screen hidden">
+      <div class="quiz-top">
+        <button class="icon-btn" id="quiz-back" type="button" aria-label="이전 질문">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="progress"><i id="quiz-progress"></i></div>
+        <span class="quiz-count" id="quiz-count">1 / 10</span>
+      </div>
+      <div class="q-card" id="quiz-card"></div>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section id="screen-result" class="screen hidden">
+      <div class="result-hero" id="result-hero"></div>
+      <div id="result-content"></div>
+      <footer class="foot">
+        이상형 도감 · 10문항 연애 취향 테스트<br />
+        결과는 재미로 보는 심리 테스트예요. 정답은 없습니다.
+      </footer>
+    </section>
+  </main>
+
+  <!-- type sheet -->
+  <div class="sheet-wrap" id="sheet">
+    <div class="sheet-bg" id="sheet-bg"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="이상형 유형 전체">
+      <div class="sheet-grip"></div>
+      <h3>12가지 이상형 캐릭터</h3>
+      <p class="sub">궁금한 유형을 눌러 바로 결과를 볼 수 있어요.</p>
+      <div class="type-grid" id="type-grid"></div>
+      <div style="margin-top:14px">
+        <button class="btn btn-soft" id="sheet-close" type="button">닫기</button>
+      </div>
     </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+  <script src="assets/art.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>
