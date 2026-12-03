@@ -133,8 +133,16 @@ function calculateResult() {
 
     // 3. Combine and get result
     const resultSet = userGender === 'male' ? femaleResults[inferredAgeGroup] : maleResults[inferredAgeGroup];
-    return resultSet[resultType];
+    // Carry the inferred age group along with the person data so the result
+    // screen can print the right wording (the image path does not contain it).
+    return { ...resultSet[resultType], ageGroup: inferredAgeGroup };
 }
+
+const ageGroupLabels = {
+    "20s": "20대",
+    "30s": "30대",
+    "40s+": "40대 이상"
+};
 
 function displayQuestion() {
     if (currentQuestionIndex < questions.length) {
@@ -181,10 +189,7 @@ function displayQuestion() {
 
 function showResult() {
     const result = calculateResult();
-    let ageGroupText = "";
-    if (result.imageUrl.includes("20s")) ageGroupText = "20대";
-    else if (result.imageUrl.includes("30s")) ageGroupText = "30대";
-    else if (result.imageUrl.includes("40s")) ageGroupText = "40대 이상";
+    const ageGroupText = ageGroupLabels[result.ageGroup] || "";
 
 
     resultArea.innerHTML = `
@@ -194,7 +199,7 @@ function showResult() {
             <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-md-4">
-                        <img src="${result.imageUrl}" class="img-fluid rounded" alt="${result.name}" onerror="this.onerror=null;this.src='https://via.placeholder.com/150';">
+                        <img src="${result.imageUrl}" class="img-fluid rounded" alt="${result.name}" onerror="this.onerror=null;this.src='images/placeholder.svg';">
                     </div>
                     <div class="col-md-8 text-start">
                         <p class="card-text">${result.description}</p>
