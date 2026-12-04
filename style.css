@@ -908,3 +908,10 @@ footer.foot {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- ceptall iframe embed (parent page sets the frame height) ---------- */
+html.ceptall-embed,
+html.ceptall-embed body {
+  min-height: 0 !important;
+  height: auto !important;
+}
