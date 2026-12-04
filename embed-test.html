@@ -34,6 +34,8 @@
       var b = d.body || {};
       return {
         scrollH: de.scrollHeight,
+        bodyScrollH: (d.body || {}).scrollHeight,
+        bodyOffsetH: (d.body || {}).offsetHeight,
         clientH: de.clientHeight,
         bodyH: b.scrollHeight,
         frameCssH: getComputedStyle(f).height,
