@@ -304,11 +304,11 @@
     return { id: other.id, name: other.name, short: other.short, tagline: other.tagline, score: score, diffs: diffs, A: A, B: B };
   }
 
-  function pairReason(row, isWarn) {
+  function pairReason(row, isWarn, rank) {
     const near = row.diffs.slice(0, 2);
     const far = row.diffs.slice(-2).reverse();
     if (isWarn) {
-      const f = far[0];
+      const f = far[((rank || 1) - 1) % far.length];
       const m = axisMeta(f.key);
       const aHi = row.A[f.key] >= row.B[f.key];
       return "‘" + m.label + "’에서 차이가 " + Math.round(f.diff / 10 * 10) + "점 나요. 한 사람은 " +
@@ -443,7 +443,7 @@
         '<span class="pc-nick">' + esc(r.name) + '</span><span class="pc-score">' + r.score + "</span></div>" +
         '<div class="pc-bar"><i style="width:' + r.score + '%"></i></div>' +
         (r.tagline ? '<p class="pc-meta">“' + esc(r.tagline) + '”</p>' : "") +
-        '<p class="' + (isWarn ? "pc-bad" : "") + '">' + esc(pairReason(r, isWarn)) + "</p>" +
+        '<p class="' + (isWarn ? "pc-bad" : "") + '">' + esc(pairReason(r, isWarn, rank)) + "</p>" +
         "</div>";
     }
     return secTitle("06", "잘 맞는 이상형 · 주의할 이상형", "12유형") +
