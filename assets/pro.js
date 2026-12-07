@@ -13,6 +13,11 @@
 (function (window, document) {
   "use strict";
 
+  const tr = (x) => (window.I18N ? window.I18N.t(x) : x);
+  const trf = (x, v) => (window.I18N ? window.I18N.f(x, v) : x);
+  const LC = (v) => (window.I18N ? window.I18N.L(v) : v);
+  const koMode = () => !window.I18N || window.I18N.lang() === "ko";
+
   const CONFIG = Object.assign(
     {
       checkoutUrl: "",
@@ -184,11 +189,11 @@
 
   async function verifyLicense(rawKey) {
     const typed = String(rawKey || "").trim();
-    if (!typed) return { ok: false, msg: "이용권 코드를 입력해 주세요." };
+    if (!typed) return { ok: false, msg: tr("이용권 코드를 입력해 주세요.") };
     if (!polarReady())
       return {
         ok: false,
-        msg: "Polar 연동 준비 중이에요. Organization ID가 연결되면 이용권 코드를 바로 확인할 수 있어요."
+        msg: tr("Polar 연동 준비 중이에요. Organization ID가 연결되면 이용권 코드를 바로 확인할 수 있어요.")
       };
 
     const tries = [typed];
@@ -208,17 +213,17 @@
       if (r.ok) {
         const rec = acceptedRecord(tries[i], "", r.data);
         if (!recordValid(rec))
-          return { ok: false, msg: "이용권 코드의 이용 기간이 끝났거나 사용이 중지됐어요. Polar 고객 포털에서 상태를 확인하거나 새 이용권을 구매해 주세요." };
-        return { ok: true, rec: rec, msg: "이용권 코드가 확인됐어요. 심화 리포트를 열었습니다." };
+          return { ok: false, msg: tr("이용권 코드의 이용 기간이 끝났거나 사용이 중지됐어요. Polar 고객 포털에서 상태를 확인하거나 새 이용권을 구매해 주세요.") };
+        return { ok: true, rec: rec, msg: tr("이용권 코드가 확인됐어요. 심화 리포트를 열었습니다.") };
       }
       if (r.status === 404) { notFound = true; continue; }
       if (r.status === 400)
-        return { ok: false, msg: "이용권 코드의 사용 한도를 넘었어요. Polar 고객 포털에서 남은 사용량을 확인해 주세요." };
+        return { ok: false, msg: tr("이용권 코드의 사용 한도를 넘었어요. Polar 고객 포털에서 남은 사용량을 확인해 주세요.") };
       if (r.status === 422) {
         const bad = JSON.stringify((r.data && r.data.detail) || "");
         if (bad.indexOf("organization_id") >= 0)
-          return { ok: false, msg: "Polar 설정(Organization ID)이 올바르지 않아요. 운영자가 assets/pro-config.js의 organizationId를 확인해야 합니다." };
-        return { ok: false, msg: "이용권 코드 형식이 맞지 않아요. 결제 메일의 코드를 그대로 복사해 붙여넣어 주세요." };
+          return { ok: false, msg: tr("Polar 설정(Organization ID)이 올바르지 않아요. 운영자가 assets/pro-config.js의 organizationId를 확인해야 합니다.") };
+        return { ok: false, msg: tr("이용권 코드 형식이 맞지 않아요. 결제 메일의 코드를 그대로 복사해 붙여넣어 주세요.") };
       }
       if (r.status >= 500) { serverError = true; break; }
       notFound = true;
@@ -238,16 +243,16 @@
           const lk = (a.data && a.data.license_key) || a.data || {};
           const rec = acceptedRecord(tries[i], actId, lk);
           if (!recordValid(rec))
-            return { ok: false, msg: "이용권 코드의 이용 기간이 끝났거나 사용이 중지됐어요. Polar 고객 포털에서 상태를 확인하거나 새 이용권을 구매해 주세요." };
-          return { ok: true, rec: rec, msg: "이용권 코드가 확인됐어요. 심화 리포트를 열었습니다." };
+            return { ok: false, msg: tr("이용권 코드의 이용 기간이 끝났거나 사용이 중지됐어요. Polar 고객 포털에서 상태를 확인하거나 새 이용권을 구매해 주세요.") };
+          return { ok: true, rec: rec, msg: tr("이용권 코드가 확인됐어요. 심화 리포트를 열었습니다.") };
         }
         if (a.status >= 500) { serverError = true; break; }
       }
     }
 
-    if (netError) return { ok: false, msg: "Polar에 연결하지 못했어요. 네트워크를 확인한 뒤 다시 시도해 주세요." };
-    if (serverError) return { ok: false, msg: "Polar가 응답하지 않아요. 잠시 후 다시 시도해 주세요." };
-    return { ok: false, msg: "이용권 코드를 확인하지 못했어요. 결제 완료 메일이나 Polar 고객 포털에 있는 코드를 그대로 붙여넣어 주세요." };
+    if (netError) return { ok: false, msg: tr("Polar에 연결하지 못했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.") };
+    if (serverError) return { ok: false, msg: tr("Polar가 응답하지 않아요. 잠시 후 다시 시도해 주세요.") };
+    return { ok: false, msg: tr("이용권 코드를 확인하지 못했어요. 결제 완료 메일이나 Polar 고객 포털에 있는 코드를 그대로 붙여넣어 주세요.") };
   }
 
   /* ---------- 페이지 로드 시 기간 · 상태 재검증 ----------
@@ -309,7 +314,7 @@
   /* =========================================================
      취향 축 (6개) — 해석 · 데이트 코스 조각
      ========================================================= */
-  const AXIS6 = [
+  const AXIS6_SRC = [
     {
       key: "warm", label: "다정함",
       high: "다정함이 높아요. 표현이 잦은 사람에게 끌리고, 챙김을 받으면 금방 마음이 열려요. 대신 표현이 적은 사람을 '마음이 없는 사람'으로 오해하기 쉬워요.",
@@ -372,6 +377,9 @@
     }
   ];
 
+  var AXIS6 = LC(AXIS6_SRC);
+  function relocalize() { AXIS6 = LC(AXIS6_SRC); }
+
   function axisMeta(key) {
     for (let i = 0; i < AXIS6.length; i++) if (AXIS6[i].key === key) return AXIS6[i];
     return null;
@@ -411,8 +419,13 @@
       const f = far[((rank || 1) - 1) % far.length];
       const m = axisMeta(f.key);
       const aHi = row.A[f.key] >= row.B[f.key];
-      return "‘" + m.label + "’에서 차이가 " + Math.round(f.diff / 10 * 10) + "점 나요. 한 사람은 " +
-        (aHi ? m.hShort : m.lShort) + ", 다른 사람은 " + (aHi ? m.lShort : m.hShort) + "예요. 이 축은 설명 없이 지나가면 서로 상처가 돼요.";
+      if (koMode())
+        return "‘" + m.label + "’에서 차이가 " + Math.round(f.diff / 10 * 10) + "점 나요. 한 사람은 " +
+          (aHi ? m.hShort : m.lShort) + ", 다른 사람은 " + (aHi ? m.lShort : m.hShort) + "예요. 이 축은 설명 없이 지나가면 서로 상처가 돼요.";
+      return trf("‘{label}’에서 차이가 {n}점 나요. 한 사람은 {a}, 다른 사람은 {b}예요. 이 축은 설명 없이 지나가면 서로 상처가 돼요.", {
+        label: m.label, n: Math.round(f.diff / 10 * 10),
+        a: aHi ? m.hShort : m.lShort, b: aHi ? m.lShort : m.hShort
+      });
     }
     const nearText = near.map(function (n) {
       const m = axisMeta(n.key);
@@ -420,7 +433,11 @@
     }).join(" · ");
     const top = near[0];
     const bothHigh = row.A[top.key] >= 60 && row.B[top.key] >= 60;
-    return nearText + " 결이 비슷해서 " + (bothHigh ? "같이 있을 때 리듬이 편해요." : "서로의 속도를 설명하지 않아도 통해요.");
+    if (koMode()) return nearText + " 결이 비슷해서 " + (bothHigh ? "같이 있을 때 리듬이 편해요." : "서로의 속도를 설명하지 않아도 통해요.");
+    return trf("{near} — 결이 비슷해서 {tail}", {
+      near: nearText,
+      tail: bothHigh ? tr("같이 있을 때 리듬이 편해요.") : tr("서로의 속도를 설명하지 않아도 통해요.")
+    });
   }
 
   function compatLists(me, axes) {
@@ -460,15 +477,15 @@
       express: axes.warm
     };
     const top2 = AXIS6.slice().sort((a, b) => axes[b.key] - axes[a.key]).slice(0, 2);
-    return secTitle("01", "한 장 요약", "지금 상태") +
+    return secTitle("01", tr("한 장 요약"), tr("지금 상태")) +
       '<div class="pro-card">' +
       '<div class="pro-sumbox"><span class="pro-face">' + faceOf(me.id) + "</span>" +
       "<div><b>" + esc(me.name) + "</b><span>" + esc(me.tagline) + "</span></div></div>" +
       "<p>" + esc(deep.tag) + "</p>" +
       '<div class="pro-meters">' +
-      meterHTML("설렘 온도", idx.spark, "잔잔함이 편한 편", "중간", "새로움이 필요") +
-      meterHTML("안정 욕구", idx.stable, "흐름대로가 편함", "중간", "약속과 패턴이 중요") +
-      meterHTML("표현력", idx.express, "담아두는 편", "중간", "표현이 빠른 편") +
+      meterHTML(tr("설렘 온도"), idx.spark, tr("잔잔함이 편한 편"), tr("중간"), tr("새로움이 필요")) +
+      meterHTML(tr("안정 욕구"), idx.stable, tr("흐름대로가 편함"), tr("중간"), tr("약속과 패턴이 중요")) +
+      meterHTML(tr("표현력"), idx.express, tr("담아두는 편"), tr("중간"), tr("표현이 빠른 편")) +
       "</div>" +
       '<div class="pro-tags">' + top2.map((a) => "<span>#" + a.label + " " + axes[a.key] + "</span>").join("") + "</div>" +
       "</div>";
@@ -478,8 +495,8 @@
     const sorted = AXIS6.slice().sort((a, b) => axes[b.key] - axes[a.key]);
     const tops = sorted.slice(0, 3);
     const bottom = sorted[sorted.length - 1];
-    return secTitle("02", "내 취향의 진짜 이유", "축 해석") +
-      '<div class="pro-card"><p class="pro-lead">10문항에서 가장 크게 올라간 축과 가장 낮게 남은 축이에요. 이 조합이 데이트에서 편한 순간과 불편한 순간을 갈라요.</p>' +
+    return secTitle("02", tr("내 취향의 진짜 이유"), tr("축 해석")) +
+      '<div class="pro-card"><p class="pro-lead">' + tr("10문항에서 가장 크게 올라간 축과 가장 낮게 남은 축이에요. 이 조합이 데이트에서 편한 순간과 불편한 순간을 갈라요.") + '</p>' +
       tops.map(function (a) {
         return '<div class="pro-cell"><b>' + a.label + " " + axes[a.key] + "</b><p>" + esc(a.high) + "</p></div>";
       }).join("") +
@@ -488,16 +505,16 @@
   }
 
   function relationHTML(deep) {
-    return secTitle("03", "관계 성향 심화", "패턴과 갈등") +
-      '<div class="pro-card"><h4><span class="ico">💗</span>연애의 반복 패턴</h4><p>' + esc(deep.rel.pattern) + "</p>" +
-      '<div class="pro-tip"><span class="ti">🔍</span><span><b>상대가 서운해하는 지점</b><br>' + esc(deep.rel.blind) + "</span></div></div>" +
-      '<div class="pro-card"><h4><span class="ico">🌩</span>갈등이 터지는 장면</h4><p>' + esc(deep.rel.conflict) + "</p>" +
-      '<div class="pro-tip"><span class="ti">🛠</span><span><b>화해 문장</b><br>' + esc(deep.rel.reconcile) + "</span></div></div>" +
-      '<div class="pro-card"><h4><span class="ico">🪢</span>오래 가려면</h4><p>' + esc(deep.rel.longterm) + "</p></div>";
+    return secTitle("03", tr("관계 성향 심화"), tr("패턴과 갈등")) +
+      '<div class="pro-card"><h4><span class="ico">💗</span>' + tr("연애의 반복 패턴") + '</h4><p>' + esc(deep.rel.pattern) + "</p>" +
+      '<div class="pro-tip"><span class="ti">🔍</span><span><b>' + tr("상대가 서운해하는 지점") + '</b><br>' + esc(deep.rel.blind) + "</span></div></div>" +
+      '<div class="pro-card"><h4><span class="ico">🌩</span>' + tr("갈등이 터지는 장면") + '</h4><p>' + esc(deep.rel.conflict) + "</p>" +
+      '<div class="pro-tip"><span class="ti">🛠</span><span><b>' + tr("화해 문장") + '</b><br>' + esc(deep.rel.reconcile) + "</span></div></div>" +
+      '<div class="pro-card"><h4><span class="ico">🪢</span>' + tr("오래 가려면") + '</h4><p>' + esc(deep.rel.longterm) + "</p></div>";
   }
 
   function stageHTML(deep) {
-    return secTitle("04", "첫 3개월 로드맵", "시간별") +
+    return secTitle("04", tr("첫 3개월 로드맵"), tr("시간별")) +
       '<div class="pro-card"><div class="pro-week">' +
       deep.stage.map((s) => '<div class="pw-row"><span class="pw-day">' + s.when + "</span><span>" + esc(s.what) + "</span></div>").join("") +
       "</div></div>";
@@ -523,12 +540,12 @@
             ' <i class="pro-cost">' + x.stop.c + "</i></span></div>";
         }).join("") + "</div>";
     }
-    return secTitle("05", "맞춤 데이트 코스", "취향 조합") +
-      '<div class="pro-card"><p class="pro-lead">가장 높은 두 축(' + A.label + " · " + B.label + ")으로 짠 동선이에요. 시간은 예시이니 이동 거리에 맞춰 조절하세요.</p>" +
-      render("낮 코스 · 첫 만남에", "12시 시작, 6시 반 마무리", courseA) +
-      render("밤 코스 · 익숙해진 사이에", "6시 시작, 10시 마무리", courseB) +
-      '<div class="pro-tip"><span class="ti">💰</span><span><b>예상 예산</b><br>' + esc(deep.budget) + "</span></div>" +
-      '<div class="pro-tip" style="margin-top:7px"><span class="ti">☔</span><span><b>비 오는 날 대안</b><br>' + esc(deep.rain) + "</span></div>" +
+    return secTitle("05", tr("맞춤 데이트 코스"), tr("취향 조합")) +
+      '<div class="pro-card"><p class="pro-lead">' + trf("가장 높은 두 축({a} · {b})으로 짠 동선이에요. 시간은 예시이니 이동 거리에 맞춰 조절하세요.", { a: A.label, b: B.label }) + '</p>' +
+      render(tr("낮 코스 · 첫 만남에"), tr("12시 시작, 6시 반 마무리"), courseA) +
+      render(tr("밤 코스 · 익숙해진 사이에"), tr("6시 시작, 10시 마무리"), courseB) +
+      '<div class="pro-tip"><span class="ti">💰</span><span><b>' + tr("예상 예산") + '</b><br>' + esc(deep.budget) + "</span></div>" +
+      '<div class="pro-tip" style="margin-top:7px"><span class="ti">☔</span><span><b>' + tr("비 오는 날 대안") + '</b><br>' + esc(deep.rain) + "</span></div>" +
       deep.dateTip.map((t) => '<div class="pro-tip" style="margin-top:7px"><span class="ti">✅</span><span>' + esc(t) + "</span></div>").join("") +
       "</div>";
   }
@@ -546,27 +563,29 @@
         '<p class="' + (isWarn ? "pc-bad" : "") + '">' + esc(pairReason(r, isWarn, rank)) + "</p>" +
         "</div>";
     }
-    return secTitle("06", "잘 맞는 이상형 · 주의할 이상형", "12유형") +
-      '<div class="pro-card"><h4><span class="ico">💞</span>잘 맞는 이상형 TOP 3</h4>' +
-      '<p class="pro-lead">취향 축이 가까운 순서예요. 대화의 템포와 원하는 속도가 비슷해 부딪힘이 적어요.</p>' +
+    return secTitle("06", tr("잘 맞는 이상형 · 주의할 이상형"), tr("12유형")) +
+      '<div class="pro-card"><h4><span class="ico">💞</span>' + tr("잘 맞는 이상형 TOP 3") + '</h4>' +
+      '<p class="pro-lead">' + tr("취향 축이 가까운 순서예요. 대화의 템포와 원하는 속도가 비슷해 부딪힘이 적어요.") + '</p>' +
       '<div class="pro-compat">' + lists.top.map((r, i) => row(r, i + 1, false)).join("") + "</div></div>" +
-      '<div class="pro-card"><h4><span class="ico">⚠️</span>주의할 이상형 TOP 3</h4>' +
-      '<p class="pro-lead">끌리지만 설명 없이 지나가면 서로 상처가 되는 조합이에요. 다른 점을 미리 알면 오히려 오래 갈 수 있어요.</p>' +
+      '<div class="pro-card"><h4><span class="ico">⚠️</span>' + tr("주의할 이상형 TOP 3") + '</h4>' +
+      '<p class="pro-lead">' + tr("끌리지만 설명 없이 지나가면 서로 상처가 되는 조합이에요. 다른 점을 미리 알면 오히려 오래 갈 수 있어요.") + '</p>' +
       '<div class="pro-compat">' + lists.warn.map((r, i) => row(r, i + 1, true)).join("") + "</div></div>";
   }
 
   function weeklyHTML(deep) {
-    return secTitle("07", "이번 주 연애 루틴", "바로 해보기") +
+    return secTitle("07", tr("이번 주 연애 루틴"), tr("바로 해보기")) +
       '<div class="pro-card"><ul class="pro-steps">' +
       deep.weekly.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>";
   }
 
   function axisHTML(axes) {
-    return secTitle("08", "취향 축 정밀 해석", "6축") +
-      '<div class="pro-card"><p class="pro-lead">축이 높을수록 그 요소가 관계에서 크게 작동해요. 60 이상은 강한 취향, 40 이하는 거의 필요 없는 취향으로 읽었어요.</p>' +
+    return secTitle("08", tr("취향 축 정밀 해석"), tr("6축")) +
+      '<div class="pro-card"><p class="pro-lead">' + tr("축이 높을수록 그 요소가 관계에서 크게 작동해요. 60 이상은 강한 취향, 40 이하는 거의 필요 없는 취향으로 읽었어요.") + '</p>' +
       AXIS6.map(function (a) {
         const v = axes[a.key];
-        const note = v >= 60 ? a.high : v <= 40 ? a.low : a.label + "은 중간이에요. " + a.hShort + "과 " + a.lShort + " 사이에서 상황에 따라 오가요.";
+        const note = v >= 60 ? a.high : v <= 40 ? a.low
+          : (koMode() ? a.label + "은 중간이에요. " + a.hShort + "과 " + a.lShort + " 사이에서 상황에 따라 오가요."
+            : trf("{label}은 중간이에요. {hi}과 {lo} 사이에서 상황에 따라 오가요.", { label: a.label, hi: a.hShort, lo: a.lShort }));
         return '<div class="pro-axis"><div class="pa-top"><b>' + a.label + '</b><span>' + v + '%</span></div>' +
           '<div class="pa-bar"><i style="width:' + v + '%"></i></div><p>' + esc(note) + "</p></div>";
       }).join("") + "</div>";
@@ -574,9 +593,9 @@
 
   function reportHTML(me, axes) {
     const deep = DEEP()[me.id];
-    if (!deep) return '<div class="pro-card"><p>리포트 데이터를 찾지 못했어요. 페이지를 새로고침해 주세요.</p></div>';
+    if (!deep) return '<div class="pro-card"><p>' + tr("리포트 데이터를 찾지 못했어요. 페이지를 새로고침해 주세요.") + '</p></div>';
     const demoNote = state.demoAxes
-      ? '<div class="pro-tip" style="margin-bottom:12px"><span class="ti">🧪</span><span>미리보기용 예시 취향 축으로 만든 리포트예요. 실제 방문자에게는 본인 응답으로 계산됩니다.</span></div>'
+      ? '<div class="pro-tip" style="margin-bottom:12px"><span class="ti">🧪</span><span>' + tr("미리보기용 예시 취향 축으로 만든 리포트예요. 실제 방문자에게는 본인 응답으로 계산됩니다.") + '</span></div>' 
       : "";
     return demoNote +
       '<div class="pro-wrap">' +
@@ -588,7 +607,7 @@
       compatHTML(me) +
       weeklyHTML(deep) +
       axisHTML(axes) +
-      '<p class="pro-fine">이 리포트는 10문항 응답과 유형을 바탕으로 만든 참고용 해석이에요. 사람은 유형보다 훨씬 복잡하니, 재미와 대화의 재료로 써 주세요.</p>' +
+      '<p class="pro-fine">' + tr("이 리포트는 10문항 응답과 유형을 바탕으로 만든 참고용 해석이에요. 사람은 유형보다 훨씬 복잡하니, 재미와 대화의 재료로 써 주세요.") + '</p>' +
       "</div>";
   }
 
@@ -603,58 +622,58 @@
     const deep = DEEP()[me.id];
     if (!deep) return "";
     const rows = [
-      ["💗", "연애의 반복 패턴", truncate(deep.rel.pattern, 60)],
-      ["🔍", "상대가 서운해하는 지점", truncate(deep.rel.blind, 56)],
-      ["🌩", "갈등이 터지는 장면", truncate(deep.rel.conflict, 52)],
-      ["🗓", "첫 3개월 로드맵", truncate(deep.stage[0].what, 48)],
-      ["🗺", "맞춤 데이트 코스", truncate(deep.budget, 40)],
-      ["💞", "잘 맞는 이상형 TOP 3", compatLists(me, state.axes).top.map((r) => r.short + " " + r.score).join(" · ")],
-      ["✍️", "이번 주 연애 루틴", truncate(deep.weekly[0], 44)]
+      ["💗", tr("연애의 반복 패턴"), truncate(deep.rel.pattern, 60)],
+      ["🔍", tr("상대가 서운해하는 지점"), truncate(deep.rel.blind, 56)],
+      ["🌩", tr("갈등이 터지는 장면"), truncate(deep.rel.conflict, 52)],
+      ["🗓", tr("첫 3개월 로드맵"), truncate(deep.stage[0].what, 48)],
+      ["🗺", tr("맞춤 데이트 코스"), truncate(deep.budget, 40)],
+      ["💞", tr("잘 맞는 이상형 TOP 3"), compatLists(me, state.axes).top.map((r) => r.short + " " + r.score).join(" · ")],
+      ["✍️", tr("이번 주 연애 루틴"), truncate(deep.weekly[0], 44)]
     ];
     return '<div class="pro-blur"><div class="pro-blur-in">' +
       rows.map((r) => '<div class="pb-row"><span>' + r[0] + "</span><div><b>" + r[1] + "</b><p>" + esc(r[2]) + "</p></div></div>").join("") +
-      '</div><span class="pro-blur-tag">🔒 ' + esc(me.short) + " 심화 리포트는 이렇게 이어져요</span></div>";
+      '</div><span class="pro-blur-tag">🔒 ' + (koMode() ? esc(me.short) + " 심화 리포트는 이렇게 이어져요" : trf("{nick} · 심화 리포트는 이렇게 이어져요", { nick: esc(me.short) })) + "</span></div>";
   }
 
   function lockHTML() {
     const forSale = !!CONFIG.checkoutUrl;
     const feats = [
-      "<b>내 취향의 진짜 이유</b> — 6개 축으로 보는 편한 순간과 불편한 순간",
-      "<b>관계 성향 심화</b> — 반복 패턴, 서운함, 갈등 장면과 화해 문장",
-      "<b>첫 3개월 로드맵</b> — 시기별로 무엇을 말하고 맞춰야 하는지",
-      "<b>맞춤 데이트 코스 2개</b> — 동선·예산·비 오는 날 대안까지",
-      "<b>잘 맞는 / 주의할 이상형 TOP 3</b> — 12유형 중 내 취향 기준"
+      tr("<b>내 취향의 진짜 이유</b> — 6개 축으로 보는 편한 순간과 불편한 순간"),
+      tr("<b>관계 성향 심화</b> — 반복 패턴, 서운함, 갈등 장면과 화해 문장"),
+      tr("<b>첫 3개월 로드맵</b> — 시기별로 무엇을 말하고 맞춰야 하는지"),
+      tr("<b>맞춤 데이트 코스 2개</b> — 동선·예산·비 오는 날 대안까지"),
+      tr("<b>잘 맞는 / 주의할 이상형 TOP 3</b> — 12유형 중 내 취향 기준")
     ];
     return '<div class="pro-lock">' +
       '<div class="lock-ico">🔒</div>' +
-      "<h3>이상형 심화 리포트 전체 열기" + (forSale ? " — " + esc(CONFIG.priceText) : "") + "</h3>" +
+      "<h3>" + tr("이상형 심화 리포트 전체 열기") + (forSale ? " — " + esc(CONFIG.priceText) : "") + "</h3>" +
       (state.expired
-        ? '<div class="pro-notice is-err" style="margin-bottom:12px"><span>⏳</span><span>이용권 이용 기간(' + esc(String(CONFIG.accessDays)) + '일)이 끝나 잠금 상태로 돌아갔어요. 새 이용권 코드를 입력하면 다시 열려요.</span></div>'
+        ? '<div class="pro-notice is-err" style="margin-bottom:12px"><span>⏳</span><span>' + trf("이용권 이용 기간({n}일)이 끝나 잠금 상태로 돌아갔어요. 새 이용권 코드를 입력하면 다시 열려요.", { n: esc(String(CONFIG.accessDays)) }) + '</span></div>' 
         : "") +
-      '<p class="lock-desc">지금 본 무료 결과는 유형과 기본 취향까지예요. 심화 리포트는 <b>내 응답 축까지 반영해서</b> 관계 패턴, 데이트 코스, 궁합을 더 구체적으로 봐요.</p>' +
+      '<p class="lock-desc">' + tr("지금 본 무료 결과는 유형과 기본 취향까지예요. 심화 리포트는 <b>내 응답 축까지 반영해서</b> 관계 패턴, 데이트 코스, 궁합을 더 구체적으로 봐요.") + '</p>' +
       '<ul class="pro-feats">' + feats.map((f) => '<li><span class="tick">✦</span><span>' + f + "</span></li>").join("") + "</ul>" +
       (forSale
-        ? '<div class="pro-price-row"><span class="pro-price">' + esc(CONFIG.priceText) + "<small>" + esc(CONFIG.priceNote) + "</small></span></div>" +
-          '<button class="pro-cta" type="button" data-pro-act="open">심화 리포트 전체 열기 · ' + esc(CONFIG.priceText) + "</button>" +
-          '<div class="pro-cta-line"><button class="pro-cta is-ghost" type="button" data-pro-act="key">이용권 코드 입력</button></div>'
-        : '<div class="pro-cta-line"><button class="pro-cta" type="button" data-pro-act="key">이용권 코드 입력하고 열기</button></div>') +
+        ? '<div class="pro-price-row"><span class="pro-price">' + esc(CONFIG.priceText) + "<small>" + esc(tr(CONFIG.priceNote)) + "</small></span></div>" +
+          '<button class="pro-cta" type="button" data-pro-act="open">' + tr("심화 리포트 전체 열기") + ' · ' + esc(CONFIG.priceText) + "</button>" +
+          '<div class="pro-cta-line"><button class="pro-cta is-ghost" type="button" data-pro-act="key">' + tr("이용권 코드 입력") + '</button></div>' 
+        : '<div class="pro-cta-line"><button class="pro-cta" type="button" data-pro-act="key">' + tr("이용권 코드 입력하고 열기") + '</button></div>') +
       '<p class="pro-lockfoot">' +
       (forSale
-        ? esc(String(CONFIG.accessDays)) + "일 이용권이에요. Polar 결제 후 발급되는 이용권 코드(License Key)를 입력하면 이 브라우저에 저장돼 " + esc(String(CONFIG.accessDays)) + "일 동안 유지됩니다."
-        : "이용권 코드(License Key)가 있으면 심화 리포트를 볼 수 있어요. 코드를 입력하면 이 브라우저에 저장돼 " + esc(String(CONFIG.accessDays)) + "일 동안 유지됩니다.") +
+        ? trf("{n}일 이용권이에요. Polar 결제 후 발급되는 이용권 코드(License Key)를 입력하면 이 브라우저에 저장돼 {n}일 동안 유지됩니다.", { n: esc(String(CONFIG.accessDays)) })
+        : trf("이용권 코드(License Key)가 있으면 심화 리포트를 볼 수 있어요. 코드를 입력하면 이 브라우저에 저장돼 {n}일 동안 유지됩니다.", { n: esc(String(CONFIG.accessDays)) })) +
       "</p>" +
       "</div>" + teaserHTML(state.typeObj);
   }
 
   function openBarHTML() {
     if (state.preview) {
-      return '<div class="pro-openbar is-preview"><span class="dot-live"></span><span>심화 미리보기 모드예요 — 실제 결제 없이 열린 화면</span>' +
-        '<button class="ob-btn" type="button" data-pro-act="preview-off">끄기</button></div>';
+      return '<div class="pro-openbar is-preview"><span class="dot-live"></span><span>' + tr("심화 미리보기 모드예요 — 실제 결제 없이 열린 화면") + '</span>' +
+        '<button class="ob-btn" type="button" data-pro-act="preview-off">' + tr("끄기") + '</button></div>';
     }
     const until = state.purch ? fmtDay(state.purch.expiresAt) : "";
-    return '<div class="pro-openbar"><span class="dot-live"></span><span>심화 리포트 열림 · 이용권 코드 ' +
-      maskCode((state.purch && (state.purch.licenseKey || state.purch.code)) || "") + (until ? " · " + until + "까지" : "") + "</span>" +
-      '<button class="ob-btn" type="button" data-pro-act="key">이용권 코드 변경</button></div>';
+    return '<div class="pro-openbar"><span class="dot-live"></span><span>' + tr("심화 리포트 열림 · 이용권 코드") + ' ' +
+      maskCode((state.purch && (state.purch.licenseKey || state.purch.code)) || "") + (until ? trf(" · {d}까지", { d: until }) : "") + "</span>" +
+      '<button class="ob-btn" type="button" data-pro-act="key">' + tr("이용권 코드 변경") + '</button></div>';
   }
 
   /* =========================================================
@@ -684,7 +703,7 @@
           state.preview = true;
           state.demoAxes = !state.axesFromQuiz;
           rerender();
-          toast("심화 미리보기 모드로 열었어요 · 저장되지 않아요");
+          toast(tr("심화 미리보기 모드로 열었어요 · 저장되지 않아요"));
         } else if (act === "preview-off") {
           state.preview = false;
           rerender();
@@ -703,8 +722,8 @@
     const host = document.getElementById("ideal-pro");
     if (!host) return;
 
-    const head = '<div class="pro-hd"><h2><span class="spark">✦</span>이상형 심화 리포트<span class="pro-badge">PRO</span></h2>' +
-      '<p class="pro-sub">유형과 취향 축을 함께 읽어요</p></div>';
+    const head = '<div class="pro-hd"><h2><span class="spark">✦</span>' + tr("이상형 심화 리포트") + '<span class="pro-badge">PRO</span></h2>' +
+      '<p class="pro-sub">' + tr("유형과 취향 축을 함께 읽어요") + '</p></div>';
     host.innerHTML = head + (isUnlocked()
       ? openBarHTML() + reportHTML(state.typeObj, state.axes)
       : lockHTML());
@@ -739,39 +758,39 @@
     const isPay = kind === "pay";
     const noLink = !CONFIG.checkoutUrl;
     return '<div class="pm-bg" data-pro-close="1"></div>' +
-      '<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="심화 리포트 열기">' +
+      '<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="' + tr("심화 리포트 열기") + '">' +
       '<div class="pm-grab"></div>' +
-      '<div class="pm-head"><h3>' + (isPay ? "심화 리포트 열기" : "이용권 코드 입력") + "</h3>" +
-      '<button class="pm-x" type="button" data-pro-close="1" aria-label="닫기">✕</button></div>' +
+      '<div class="pm-head"><h3>' + (isPay ? tr("심화 리포트 열기") : tr("이용권 코드 입력")) + "</h3>" +
+      '<button class="pm-x" type="button" data-pro-close="1" aria-label="' + tr("닫기") + '">✕</button></div>' +
       '<p class="pm-desc">' +
       (isPay
-        ? "결제 1건으로 ceptall 심화 리포트가 " + esc(String(CONFIG.accessDays)) + "일 동안 열려요. Polar 결제창에서 결제를 마치면 이용권 코드(License Key)가 메일과 Polar 고객 포털에 발급되고, 그 코드를 아래에 입력하면 이 브라우저에 저장돼 다음에도 열려요."
-        : "Polar 결제를 마치면 이용권 코드(License Key)가 결제 메일과 고객 포털에 발급돼요. 받은 코드를 그대로 붙여넣으면 확인 후 잠금이 풀리고, 한 번 확인된 코드는 이 브라우저에 저장돼 " + esc(String(CONFIG.accessDays)) + "일 동안 열려 있어요.") +
+        ? trf("결제 1건으로 ceptall 심화 리포트가 {n}일 동안 열려요. Polar 결제창에서 결제를 마치면 이용권 코드(License Key)가 메일과 Polar 고객 포털에 발급되고, 그 코드를 아래에 입력하면 이 브라우저에 저장돼 다음에도 열려요.", { n: esc(String(CONFIG.accessDays)) })
+        : trf("Polar 결제를 마치면 이용권 코드(License Key)가 결제 메일과 고객 포털에 발급돼요. 받은 코드를 그대로 붙여넣으면 확인 후 잠금이 풀리고, 한 번 확인된 코드는 이 브라우저에 저장돼 {n}일 동안 열려 있어요.", { n: esc(String(CONFIG.accessDays)) })) +
       "</p>" +
       (isPay
-        ? '<div class="pro-box"><div class="bx-t"><b>' + esc(CONFIG.productName) + "</b><span>" + esc(CONFIG.priceText) + "</span></div>" +
-          "<p>" + esc(CONFIG.priceNote) + "<br>결제는 Polar(Polar Software, Inc.) 보안 결제창에서 이뤄지고, 카드 정보는 이 사이트에 저장되지 않아요.</p></div>"
+        ? '<div class="pro-box"><div class="bx-t"><b>' + esc(tr(CONFIG.productName)) + "</b><span>" + esc(CONFIG.priceText) + "</span></div>" +
+          "<p>" + esc(tr(CONFIG.priceNote)) + "<br>" + tr("결제는 Polar(Polar Software, Inc.) 보안 결제창에서 이뤄지고, 카드 정보는 이 사이트에 저장되지 않아요.") + "</p></div>"
         : "") +
       (notice ? '<div class="pro-notice ' + (notice.tone === "err" ? "is-err" : notice.tone === "ok" ? "is-ok" : "") + '" data-live="1">' +
         "<span>" + (notice.tone === "err" ? "⚠️" : notice.tone === "ok" ? "✅" : "ℹ️") + "</span><span>" + esc(notice.msg) + "</span></div>" : "") +
       (isPay
         ? '<button class="pro-cta' + (noLink ? " is-off" : "") + '" type="button" data-pro-pay="1">' +
-          (noLink ? "Polar 연동 준비 중" : "Polar 결제창 열기 · " + esc(CONFIG.priceText)) + "</button>" +
+          (noLink ? tr("Polar 연동 준비 중") : tr("Polar 결제창 열기") + " · " + esc(CONFIG.priceText)) + "</button>" +
           (noLink
-            ? '<div class="pro-notice" style="margin-top:10px"><span>🛠</span><span>결제 링크가 아직 연결되지 않았어요. 이용권 코드(License Key)가 있으면 아래에 입력해 주세요.</span></div>'
+            ? '<div class="pro-notice" style="margin-top:10px"><span>🛠</span><span>' + tr("결제 링크가 아직 연결되지 않았어요. 이용권 코드(License Key)가 있으면 아래에 입력해 주세요.") + '</span></div>' 
             : "") +
           '<hr class="pro-hr" />'
         : "") +
       '<div class="pro-form">' +
-      '<label for="pro-key">이용권 코드 (License Key)</label>' +
-      '<input id="pro-key" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: CEPTALL-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA" />' +
-      '<button class="pro-cta" type="button" data-pro-activate="1">이용권 코드 확인하고 열기</button>' +
+      '<label for="pro-key">' + tr("이용권 코드 (License Key)") + '</label>' +
+      '<input id="pro-key" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + tr("예: CEPTALL-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA") + '" />' +
+      '<button class="pro-cta" type="button" data-pro-activate="1">' + tr("이용권 코드 확인하고 열기") + '</button>' +
       "</div>" +
       (CONFIG.portalUrl
-        ? '<p class="pro-fineprint" style="margin-top:2px"><a href="' + esc(CONFIG.portalUrl) + '" target="_blank" rel="noopener" style="color:#b23f58;font-weight:700">Polar 고객 포털에서 내 이용권 코드 찾기</a></p>'
+        ? '<p class="pro-fineprint" style="margin-top:2px"><a href="' + esc(CONFIG.portalUrl) + '" target="_blank" rel="noopener" style="color:#b23f58;font-weight:700">' + tr("Polar 고객 포털에서 내 이용권 코드 찾기") + '</a></p>'
         : "") +
-      '<p class="pro-fineprint">· 코드 확인은 Polar의 고객용 공개 License Key API로 처리하며, 인증 토큰은 페이지에 들어가지 않아요. 확인된 기록은 이 브라우저에만 저장돼요.<br>' +
-      "· 코드가 보이지 않으면 결제 완료 메일에 온 링크나 Polar 고객 포털에서도 같은 코드를 볼 수 있어요.</p>" +
+      '<p class="pro-fineprint">' + tr("· 코드 확인은 Polar의 고객용 공개 License Key API로 처리하며, 인증 토큰은 페이지에 들어가지 않아요. 확인된 기록은 이 브라우저에만 저장돼요.") + '<br>' +
+      tr("· 코드가 보이지 않으면 결제 완료 메일에 온 링크나 Polar 고객 포털에서도 같은 코드를 볼 수 있어요.") + "</p>" +
       "</div>";
   }
 
@@ -829,8 +848,8 @@
         if (!CONFIG.checkoutUrl) {
           const inp = modalEl.querySelector("#pro-key");
           if (inp) inp.focus();
-          liveNotice("", "Polar 결제 링크 연동 준비 중이에요. 링크가 연결되면 이 버튼에서 바로 Polar 결제창이 열립니다. 지금은 이용권 코드 입력이나 미리보기로 심화 화면을 확인할 수 있어요.");
-          toast("Polar 연동 준비 중이에요");
+          liveNotice("", tr("Polar 결제 링크 연동 준비 중이에요. 링크가 연결되면 이 버튼에서 바로 Polar 결제창이 열립니다. 지금은 이용권 코드 입력이나 미리보기로 심화 화면을 확인할 수 있어요."));
+          toast(tr("Polar 연동 준비 중이에요"));
           return;
         }
         startCheckout();
@@ -845,12 +864,12 @@
         state.busy = true;
         const label = act.textContent;
         act.disabled = true;
-        act.textContent = "이용권 코드 확인 중…";
+        act.textContent = tr("이용권 코드 확인 중…");
         let res;
         try {
           res = await verifyLicense(code);
         } catch (e) {
-          res = { ok: false, msg: "이용권 코드를 확인하지 못했어요. 잠시 후 다시 시도해 주세요." };
+          res = { ok: false, msg: tr("이용권 코드를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.") };
         }
         state.busy = false;
         act.disabled = false;
@@ -859,9 +878,9 @@
           if (res.rec) savePurchase(res.rec);
           closeSheet();
           rerender();
-          toast("이용권 코드가 확인됐어요 · 심화 리포트를 열었어요");
+          toast(tr("이용권 코드가 확인됐어요 · 심화 리포트를 열었어요"));
         } else {
-          liveNotice("err", res.msg || "확인하지 못했어요.");
+          liveNotice("err", res.msg || tr("확인하지 못했어요."));
         }
       });
 
@@ -914,13 +933,13 @@
     } catch (e) {}
 
     if (licKey) {
-      openSheet("key", { tone: "", msg: "결제 후 받은 이용권 코드를 확인하고 있어요…" });
+      openSheet("key", { tone: "", msg: tr("결제 후 받은 이용권 코드를 확인하고 있어요…") });
       const res = await verifyLicense(licKey);
       if (res.ok) {
         if (res.rec) savePurchase(res.rec);
         closeSheet();
         rerender();
-        toast("이용권 코드가 확인됐어요 · 심화 리포트를 열었어요");
+        toast(tr("이용권 코드가 확인됐어요 · 심화 리포트를 열었어요"));
       } else {
         liveNotice("err", res.msg);
         const inp = modalEl && modalEl.querySelector("#pro-key");
@@ -931,7 +950,7 @@
 
     openSheet("key", {
       tone: "",
-      msg: "Polar 결제 후 돌아왔어요. 결제 완료 메일이나 Polar 고객 포털의 이용권 코드(License Key)를 붙여넣으면 심화 리포트가 열려요."
+      msg: tr("Polar 결제 후 돌아왔어요. 결제 완료 메일이나 Polar 고객 포털의 이용권 코드(License Key)를 붙여넣으면 심화 리포트가 열려요.")
     });
   }
 
@@ -947,6 +966,14 @@
   }
 
   function init() {
+    relocalize();
+    if (window.I18N) {
+      window.I18N.onChange(function () {
+        relocalize();
+        closeSheet();
+        if (state.id) rerender();
+      });
+    }
     state.preview = state.preview || previewFromUrl();
     state.purch = loadPurchase();
 
@@ -996,9 +1023,13 @@
 
   state.preview = previewFromUrl();
 
+  function bootPro() {
+    if (window.I18N && window.I18N.ready) window.I18N.ready.then(init);
+    else init();
+  }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", bootPro);
   } else {
-    init();
+    bootPro();
   }
 })(window, document);
