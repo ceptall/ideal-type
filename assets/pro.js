@@ -298,10 +298,10 @@
       d2 += diff * diff;
       diffs.push({ key: a.key, diff: Math.abs(A[a.key] - B[a.key]) });
     });
-    const dist = Math.sqrt(d2) / Math.sqrt(AXIS6.length); // 0~1
-    const score = clamp(round(100 - dist * 78), 28, 98);
+    const dist = Math.sqrt(d2 / AXIS6.length) / 10; // 0~1
+    const score = clamp(round(100 - dist * 78), 24, 98);
     diffs.sort((x, y) => x.diff - y.diff);
-    return { id: other.id, name: other.name, short: other.short, score: score, diffs: diffs, A: A, B: B };
+    return { id: other.id, name: other.name, short: other.short, tagline: other.tagline, score: score, diffs: diffs, A: A, B: B };
   }
 
   function pairReason(row, isWarn) {
@@ -435,8 +435,9 @@
         '<div class="pc-top"><span class="pc-rank">' + rank + "</span>" +
         '<span class="pc-face">' + faceOf(r.id) + "</span>" +
         "<b>" + esc(r.short) + "</b>" +
-        '<span class="pc-nick">' + esc(r.name.replace("형", "")) + '</span><span class="pc-score">' + r.score + "</span></div>" +
+        '<span class="pc-nick">' + esc(r.name) + '</span><span class="pc-score">' + r.score + "</span></div>" +
         '<div class="pc-bar"><i style="width:' + r.score + '%"></i></div>' +
+        (r.tagline ? '<p class="pc-meta">“' + esc(r.tagline) + '”</p>' : "") +
         '<p class="' + (isWarn ? "pc-bad" : "") + '">' + esc(pairReason(r, isWarn)) + "</p>" +
         "</div>";
     }
