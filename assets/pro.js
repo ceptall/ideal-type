@@ -325,6 +325,11 @@
 
   function compatLists(me, axes) {
     const rows = TYPES().filter((t) => t.id !== me.id).map((t) => pairRow(me, t, axes));
+    // 12유형 안에서 위아래로 펼쳐 보이도록 점수를 다시 매긴다 (가장 가까운 유형 96 · 가장 먼 유형 48)
+    let lo = 999, hi = -999;
+    rows.forEach(function (r) { if (r.score < lo) lo = r.score; if (r.score > hi) hi = r.score; });
+    const span = hi - lo || 1;
+    rows.forEach(function (r) { r.score = Math.round(48 + ((r.score - lo) / span) * 48); });
     rows.sort((x, y) => y.score - x.score || (x.id < y.id ? -1 : 1));
     return { top: rows.slice(0, 3), warn: rows.slice(-3).reverse() };
   }
