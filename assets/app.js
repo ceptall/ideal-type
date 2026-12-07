@@ -172,6 +172,7 @@
     const axes = myAxes();
     const { type, match } = pickType(axes);
     state.axes = axes;
+    state.axesFromQuiz = axes;
     state.match = match;
     state.type = type;
     try {
@@ -256,6 +257,9 @@
           <button class="btn btn-ghost" id="types-btn" type="button">12유형 전체 보기</button>
         </div>
       </div>
+
+      <!-- 유료 심화 리포트 (assets/pro.js) -->
+      <div id="ideal-pro"></div>
     `;
     // animate bars
     requestAnimationFrame(() => {
@@ -269,6 +273,11 @@
     );
     $("#again-btn").addEventListener("click", () => start());
     $("#types-btn").addEventListener("click", openSheet);
+
+    // 유료 심화 리포트 붙이기 (assets/pro.js)
+    if (window.Pro && typeof window.Pro.attachIdeal === "function") {
+      window.Pro.attachIdeal(t.id, state.axesFromQuiz || null);
+    }
   }
 
   /* ---------- type sheet ---------- */
@@ -293,6 +302,7 @@
         const t = TYPES.find((x) => x.id === b.dataset.id);
         state.type = t;
         state.axes = Object.fromEntries(AXES.map((a) => [a.key, t.p[a.key] * 10]));
+        state.axesFromQuiz = null;
         state.match = 0;
         closeSheet();
         renderResult();
@@ -305,6 +315,7 @@
   /* ---------- start / restore ---------- */
   function start() {
     state.idx = 0;
+    state.axesFromQuiz = null;
     state.answers = new Array(QUESTIONS.length).fill(null);
     state.type = null;
     state.axes = null;
@@ -314,6 +325,7 @@
   }
 
   function restore() {
+    state.axesFromQuiz = null;
     const id = new URLSearchParams(location.search).get("type");
     if (!id) return;
     const t = TYPES.find((x) => x.id === id);
@@ -359,4 +371,21 @@
   }
 
   document.addEventListener("DOMContentLoaded", boot);
+
+  /* 운영자 검수 · 심화 리포트 연동용 공개 핸들 */
+  window.IdealLab = {
+    demo(id) {
+      const t = TYPES.find((x) => x.id === id) || TYPES[0];
+      state.type = t;
+      state.axesFromQuiz = null;
+      state.axes = Object.fromEntries(AXES.map((a) => [a.key, t.p[a.key] * 10]));
+      state.match = 0;
+      renderResult();
+      show("result");
+    },
+    start,
+    axes() {
+      return state.axesFromQuiz;
+    }
+  };
 })();
