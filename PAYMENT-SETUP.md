@@ -48,13 +48,13 @@ checkoutUrl: "https://buy.polar.sh/polar_cl_5eUEYyLA5s7vToBhci5fS96NbLj3GmN31aJl
 | --- | --- |
 | `https://ceptall.github.io/ideal-type/?preview=pro` | 결제 없이 심화 리포트가 열림 (예시 유형 `poet` · 유형 기본 축으로 자동 생성) |
 | `?preview=pro&type=sunny` | 특정 유형의 심화 리포트 (`type` 은 `sunny`·`bear`·`cat`·`fox`·`poet`·`penguin`·`eagle`·`rabbit`·`dolphin`·`candle`·`lion`·`mood`) |
-| 잠금 카드의 **심화 미리보기 체험** | 같은 미리보기 모드를 버튼으로 켜고 끄기 (저장되지 않음) |
+| 잠금 카드의 미리보기 버튼 | **없음** — 무료 우회를 막기 위해 일반 방문자용 '심화 미리보기 체험' 버튼을 제거함 (검수는 `?preview=pro`) |
 | 잠금 해제 초기화 | 콘솔에서 `localStorage.removeItem('ceptall_pro_purchase_v1')` |
 
-## 5. 캐시 버스터
+## 5. 기간제(30일) 이용권과 캐시 버스터
 
-파일을 고치면 `index.html` 의 `?v=` 값을 함께 올리세요.
-현재: `style.css?v=7`, `assets/pro.css?v=3`, `assets/pro-config.js?v=3`, `assets/pro-data.js?v=3`, `assets/pro.js?v=3`.
+- Polar License Key Benefit 만료를 **30 days after grant** 로 설정했습니다. 앱은 `expiresAt`이 지나면 로드 시 잠금으로 돌아가고, 로드할 때마다 Polar API로 `status`를 확인합니다.
+- 파일을 고치면 `index.html` 의 `?v=` 값을 함께 올리세요 (현재 `v=5`).
 
 ## 6. 남은 확인 사항
 
