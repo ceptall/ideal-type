@@ -68,7 +68,7 @@ ceptall 심화 리포트가 함께 열립니다(공용 패스 개념).
 ## 6. 캐시 버스터
 
 파일을 고치면 `index.html` 의 `?v=` 값을 **함께** 올려야 방문자 브라우저에 바로 반영됩니다.
-현재: `assets/pro.css?v=7`, `assets/pro-config.js?v=7`, `assets/pro.js?v=7`.
+현재: `assets/pro.css?v=7`, `assets/pro-config.js?v=7`, `assets/pro.js?v=8`.
 
 ## 7. 알아 둘 것
 
